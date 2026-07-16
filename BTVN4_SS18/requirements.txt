@@ -1,0 +1,118 @@
+6.1 Phân tích
+
+Dữ liệu nào kiểm tra đầu tiên?
+
+Kiểm tra Course có tồn tại hay không.
+
+Điều kiện lọc Enrollment
+
+course_id = course_id
+status IN ("STUDYING", "COMPLETED")
+
+Điều kiện lọc Student
+
+status = ACTIVE
+
+Loại bỏ sinh viên trùng
+
+Lưu danh sách student_ids.
+Nếu ID đã tồn tại thì bỏ qua.
+
+Khi nào trả về danh sách rỗng?
+
+Khóa học tồn tại nhưng không có sinh viên hợp lệ.
+6.2 Hai giải pháp
+Giải pháp 1
+Query Enrollment
+Dùng vòng lặp
+Query Student từng lần
+
+Ưu điểm
+
+Dễ hiểu
+Phù hợp người mới
+
+Nhược điểm
+
+Nhiều câu SQL
+Chậm khi dữ liệu lớn
+Giải pháp 2
+
+Dùng JOIN
+
+db.query(Student)\
+.join(Enrollment)\
+.filter(
+    Enrollment.course_id == course_id,
+    Enrollment.status.in_(["STUDYING","COMPLETED"]),
+    Student.status=="ACTIVE"
+).distinct().order_by(Student.full_name).all()
+
+Ưu điểm
+
+Chỉ 1 câu SQL
+Nhanh hơn
+
+Nhược điểm
+
+Khó hiểu hơn
+Người mới khó đọc
+6.3 Bảng so sánh
+Tiêu chí	Vòng lặp	JOIN
+Dễ hiểu	⭐⭐⭐⭐⭐	⭐⭐⭐
+Số câu truy vấn	Nhiều	Ít
+Dữ liệu nhỏ	Tốt	Tốt
+Dữ liệu lớn	Chậm	Nhanh
+Bộ nhớ	Cao hơn	Thấp hơn
+Bảo trì	Dễ	Khá
+Mở rộng	Trung bình	Tốt
+6.4 Lựa chọn
+
+Chọn: JOIN
+
+Lý do:
+
+Chỉ cần một truy vấn SQL.
+Hiệu năng tốt khi dữ liệu lớn.
+Dễ mở rộng khi cần thêm điều kiện lọc.
+
+Khi nào dùng vòng lặp?
+
+Dự án nhỏ.
+Mới học SQLAlchemy.
+Muốn dễ debug.
+
+Sự đánh đổi
+
+JOIN khó viết hơn nhưng đổi lại tốc độ tốt hơn.
+6.5 Các bước thực hiện
+Bắt đầu
+    │
+    ▼
+Nhận course_id
+    │
+    ▼
+Kiểm tra Course tồn tại?
+    │
+ ┌──┴──┐
+ │Không│
+ ▼     │
+404    │
+       ▼
+Lấy Enrollment
+(status STUDYING, COMPLETED)
+       │
+       ▼
+Lấy Student ACTIVE
+       │
+       ▼
+Loại bỏ trùng
+       │
+       ▼
+Sắp xếp theo tên
+       │
+       ▼
+Trả về JSON
+       │
+       ▼
+Kết thúc
